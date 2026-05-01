@@ -273,8 +273,9 @@ public class FrmReproductor extends JFrame {
     }
 
     /**
-     * Muestra información de la canción seleccionada en la pestaña de Letra.
-     * Si no hay archivos de letra disponibles, muestra los datos de la canción.
+     * Muestra la letra de la canción seleccionada en la pestaña de Letra.
+     * Busca el archivo en /assets/lyrics/{titulo}.txt.
+     * Si no existe, muestra los datos de la canción sin letra.
      */
     private void mostrarLetra() {
         DefaultMutableTreeNode nodo = (DefaultMutableTreeNode) arbol.getLastSelectedPathComponent();
@@ -293,13 +294,30 @@ public class FrmReproductor extends JFrame {
             String nombreArtista = obtenerNombreArtistaSeleccionado();
 
             StringBuilder sb = new StringBuilder();
-            sb.append("🎵 ").append(cancion.getTitulo()).append("\n\n");
-            sb.append("Artista: ").append(nombreArtista != null ? nombreArtista : "Desconocido").append("\n");
-            sb.append("Duración: ").append(cancion.getDuracion()).append("\n");
-            sb.append("Año: ").append(cancion.getAnio()).append("\n");
-            sb.append("Género: ").append(cancion.getGenero()).append("\n");
-            sb.append("\n─────────────────────────────\n");
-            sb.append("Letra no disponible.");
+            sb.append("🎵 ").append(cancion.getTitulo()).append("\n");
+            sb.append("🎤 ").append(nombreArtista != null ? nombreArtista : "Desconocido").append("\n");
+            sb.append("⏱ ").append(cancion.getDuracion());
+            sb.append("  |  📅 ").append(cancion.getAnio());
+            sb.append("  |  🎶 ").append(cancion.getGenero()).append("\n");
+            sb.append("\n─────────────────────────────\n\n");
+
+            // Intentar cargar la letra desde /assets/lyrics/{titulo}.txt
+            String rutaLetra = "/assets/lyrics/" + cancion.getTitulo() + ".txt";
+            InputStream isLetra = getClass().getResourceAsStream(rutaLetra);
+
+            if (isLetra != null) {
+                try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(isLetra, java.nio.charset.StandardCharsets.UTF_8))) {
+                    String linea;
+                    while ((linea = reader.readLine()) != null) {
+                        sb.append(linea).append("\n");
+                    }
+                } catch (IOException e) {
+                    sb.append("Error al leer la letra: ").append(e.getMessage());
+                }
+            } else {
+                sb.append("Letra no disponible.");
+            }
 
             txtLetra.setText(sb.toString());
             txtLetra.setCaretPosition(0);
