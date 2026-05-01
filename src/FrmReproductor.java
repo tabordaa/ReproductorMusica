@@ -1,16 +1,9 @@
 import java.awt.BorderLayout;
 import java.awt.Image;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import javax.swing.ImageIcon;
@@ -31,7 +24,6 @@ import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
-import javax.swing.tree.TreePath;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -63,11 +55,28 @@ public class FrmReproductor extends JFrame {
         });
         tbArtista.add(btnReproducir);
 
+        // Botón para pausar/reanudar la reproducción
+        JButton btnPausar = new JButton("⏸ Pausar");
+        btnPausar.setToolTipText("Pausar / Reanudar reproducción");
+        btnPausar.addActionListener(evt -> {
+            boolean quedoPausado = ReproductorAudio.togglePausa();
+            if (quedoPausado) {
+                btnPausar.setText("▶ Reanudar");
+                btnPausar.setToolTipText("Reanudar reproducción");
+            } else {
+                btnPausar.setText("⏸ Pausar");
+                btnPausar.setToolTipText("Pausar reproducción");
+            }
+        });
+        tbArtista.add(btnPausar);
+
         // Botón para detener la reproducción
         JButton btnDetener = new JButton("⏹ Detener");
         btnDetener.setToolTipText("Detener reproducción");
         btnDetener.addActionListener(evt -> {
             ReproductorAudio.detener();
+            btnPausar.setText("⏸ Pausar");
+            btnPausar.setToolTipText("Pausar reproducción");
         });
         tbArtista.add(btnDetener);
 
